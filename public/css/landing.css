@@ -1137,6 +1137,18 @@ button {
     margin: 0 auto;
 }
 
+.contact-form__honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .contact-form label {
     display: block;
     font-size: var(--fs-sm);
@@ -1759,7 +1771,9 @@ button {
         scroll-behavior: auto;
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
         animation: none !important;
         transition: none !important;
     }

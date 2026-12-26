@@ -209,6 +209,9 @@
                         </aside>
                     <form class="contact-form" id="contactForm" action="{{ route('contacto') }}" method="POST">
                         @csrf
+                        <div class="contact-form__honeypot" aria-hidden="true">
+                            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-label="No rellenar este campo">
+                        </div>
                         @php
                             $packSolicitado = old('pack', $packPredeterminado ?? '');
                             $packAnterior = is_string($packSolicitado) ? $packSolicitado : '';

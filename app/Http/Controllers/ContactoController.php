@@ -15,7 +15,13 @@ class ContactoController extends Controller
 {
     public function enviar(Request $request)
     {
-        $packs = array_filter(config('comercial.packs'), fn ($pack) => $pack['tipo'] === $request->input('tipo'));
+        $honeypot = $request->input('website');
+        if ($honeypot !== null && (!is_string($honeypot) || trim($honeypot) !== '')) {
+            return redirect()->to(route('inicio') . '#contacto')
+                ->with('success', 'Mensaje enviado correctamente.');
+        }
+
+        $packs = array_filter(config('comercial.packs'), fn($pack) => $pack['tipo'] === $request->input('tipo'));
         $validated = $request->validate([
             'nombre'  => 'required|string|max:100',
             'email'   => 'required|email|max:150',
@@ -30,9 +36,12 @@ class ContactoController extends Controller
         try {
             if (config('leads.captura')) {
                 $lead = Lead::create([
-                    'nombre' => $validated['nombre'], 'email' => $validated['email'],
-                    'tipo' => $validated['tipo'], 'pack' => $validated['pack'] ?? null,
-                    'origen' => $origen, 'mensaje' => $validated['mensaje'],
+                    'nombre' => $validated['nombre'],
+                    'email' => $validated['email'],
+                    'tipo' => $validated['tipo'],
+                    'pack' => $validated['pack'] ?? null,
+                    'origen' => $origen,
+                    'mensaje' => $validated['mensaje'],
                 ]);
             }
             if (config('mail.default') !== 'smtp' || !config('mail.mailers.smtp.host')) {
@@ -48,21 +57,29 @@ class ContactoController extends Controller
             ));
 
             if ($lead) {
-                try { $lead->update(['correo_estado' => 'enviado']); }
-                catch (\Exception $storageError) { Log::error('Correo enviado; no se pudo actualizar su estado en el lead.'); }
+                try {
+                    $lead->update(['correo_estado' => 'enviado']);
+                } catch (\Exception $storageError) {
+                    Log::error('Correo enviado; no se pudo actualizar su estado en el lead.');
+                }
             }
 
             return redirect()->to(route('inicio') . '#contacto')
                 ->with('success', 'Mensaje enviado correctamente.')
                 ->with('contact_event', [
-                    'event' => 'lead_submit_success', 'service' => $validated['tipo'],
-                    'pack' => $validated['pack'] ?? null, 'id' => (string) Str::uuid(),
+                    'event' => 'lead_submit_success',
+                    'service' => $validated['tipo'],
+                    'pack' => $validated['pack'] ?? null,
+                    'id' => (string) Str::uuid(),
                     'origin' => $origen,
                 ]);
         } catch (\Exception $e) {
             if ($lead) {
-                try { $lead->update(['correo_estado' => 'fallido']); }
-                catch (\Exception $storageError) { Log::error('No se pudo actualizar el estado del correo del lead.'); }
+                try {
+                    $lead->update(['correo_estado' => 'fallido']);
+                } catch (\Exception $storageError) {
+                    Log::error('No se pudo actualizar el estado del correo del lead.');
+                }
             }
             Log::error('Error enviando contacto.', ['tipo_error' => get_class($e)]);
             return redirect()->to(route('inicio') . '#contacto')->withInput()

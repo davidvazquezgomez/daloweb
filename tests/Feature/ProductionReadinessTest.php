@@ -17,7 +17,7 @@ class ProductionReadinessTest extends TestCase
 {
     public function createApplication()
     {
-        $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
+        $app = require dirname(__DIR__, 2) . '/bootstrap/app.php';
         $app->make(Kernel::class)->bootstrap();
         $app->instance('env', 'testing');
 
@@ -29,7 +29,7 @@ class ProductionReadinessTest extends TestCase
         parent::setUp();
         config([
             'app.env' => 'testing',
-            'app.key' => 'base64:'.base64_encode(str_repeat('t', 32)),
+            'app.key' => 'base64:' . base64_encode(str_repeat('t', 32)),
             'session.driver' => 'file',
             'session.secure' => false,
             'cache.default' => 'array',
@@ -78,10 +78,20 @@ class ProductionReadinessTest extends TestCase
         Mail::fake();
         config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'smtp.example.test']);
         $this->post('/contacto', $this->contactData())
-            ->assertRedirect(route('inicio').'#contacto')
+            ->assertRedirect(route('inicio') . '#contacto')
             ->assertSessionHas('success');
-        Mail::assertSent(CorreoContacto::class, fn ($mail) => $mail->hasTo('hola@daloweb.es') && $mail->email === 'cliente@example.test');
+        Mail::assertSent(CorreoContacto::class, fn($mail) => $mail->hasTo('hola@daloweb.es') && $mail->email === 'cliente@example.test');
         $this->get('/')->assertSee('Mensaje enviado correctamente.');
+    }
+
+    public function test_contact_discards_submissions_that_fill_the_honeypot(): void
+    {
+        Mail::fake();
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'smtp.example.test']);
+        $this->post('/contacto', $this->contactData() + ['website' => 'https://spam.example'])
+            ->assertRedirect(route('inicio') . '#contacto')
+            ->assertSessionHas('success');
+        Mail::assertNothingSent();
     }
 
     public function test_selected_pack_is_validated_and_included_in_the_contact_email(): void
@@ -109,7 +119,8 @@ class ProductionReadinessTest extends TestCase
     {
         Mail::fake();
         $this->post('/contacto', array_replace($this->contactData(), [
-            'pack' => 'web-profesional', 'email' => 'incorrecto',
+            'pack' => 'web-profesional',
+            'email' => 'incorrecto',
         ]))->assertSessionHasErrors('email')->assertSessionHasInput('pack', 'web-profesional');
         $this->get('/')->assertOk()
             ->assertSee('value="web-profesional"', false)
@@ -290,7 +301,7 @@ class ProductionReadinessTest extends TestCase
             ['slug' => 'publica', 'activa' => true, 'visibilidad' => 'publica'],
             ['slug' => 'privada', 'activa' => true, 'visibilidad' => 'privada'],
         ]);
-        Route::get('/seo-demo-check/{slug}', fn () => response('demo'))
+        Route::get('/seo-demo-check/{slug}', fn() => response('demo'))
             ->middleware(\App\Http\Middleware\AccesoDemo::class);
         $this->get('/seo-demo-check/publica')->assertOk()->assertHeader('X-Robots-Tag', 'noindex');
         $this->get('/seo-demo-check/privada')->assertNotFound();
@@ -340,8 +351,10 @@ class ProductionReadinessTest extends TestCase
         });
         $oldHash = Hash::make('test-password', ['rounds' => 4]);
         $user = Usuario::create([
-            'nombre' => 'Admin', 'correo' => 'admin@example.test',
-            'contrasena' => $oldHash, 'rol' => 'admin',
+            'nombre' => 'Admin',
+            'correo' => 'admin@example.test',
+            'contrasena' => $oldHash,
+            'rol' => 'admin',
         ]);
         $this->assertTrue(Auth::attempt(['correo' => $user->correo, 'password' => 'test-password']));
         $this->assertNotSame($oldHash, $user->fresh()->contrasena);
@@ -361,12 +374,14 @@ class ProductionReadinessTest extends TestCase
     {
         $this->app->instance('env', 'production');
         config([
-            'app.url' => 'https://www.daloweb.es', 'app.debug' => false,
+            'app.url' => 'https://www.daloweb.es',
+            'app.debug' => false,
             'session.secure' => true,
-            'mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'smtp.example.test',
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp.host' => 'smtp.example.test',
         ]);
         foreach (['usuarios', 'tareas', 'comentarios_tareas', 'gastos', 'ingresos', 'demos', 'personal_access_tokens'] as $table) {
-            Schema::create($table, fn ($blueprint) => $blueprint->id());
+            Schema::create($table, fn($blueprint) => $blueprint->id());
         }
         $this->artisan('app:check-production')->assertSuccessful();
     }
