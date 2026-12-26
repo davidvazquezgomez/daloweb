@@ -253,7 +253,7 @@
                         </div>
                         @if(config('services.turnstile.site_key'))
                             <div class="contact-form__group contact-form__group--full">
-                                <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-language="es"></div>
+                                <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-language="es" data-appearance="interaction-only"></div>
                                 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
                             </div>
                         @endif

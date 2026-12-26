@@ -107,6 +107,7 @@ class ProductionReadinessTest extends TestCase
         Http::fake([
             'https://challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response(['success' => true]),
         ]);
+        $this->get('/')->assertSee('data-appearance="interaction-only"', false);
 
         $this->post('/contacto', $this->contactData())
             ->assertSessionHasErrors('cf-turnstile-response');
