@@ -4,15 +4,15 @@ Plataforma web de **DaloWeb**, agencia digital especializada en diseño web prof
 
 ## Stack tecnológico
 
-| Capa | Tecnología |
-|------|------------|
-| Backend | Laravel 12 · PHP 8.5 (`~8.5.0` en Composer) |
-| Base de datos | MariaDB |
-| Frontend | HTML5 · CSS3 · JavaScript vanilla (sin Node.js) |
-| Auth | Laravel Sanctum · Sesiones en archivos (BD configurable) |
-| Librerías CDN | SortableJS (Kanban) · Chart.js (Facturación) |
-| Email | Laravel Mail + SMTP |
-| Hosting | Plesk · Apache · HTTPS|
+| Capa          | Tecnología                                               |
+| ------------- | -------------------------------------------------------- |
+| Backend       | Laravel 12 · PHP 8.5 (`~8.5.0` en Composer)              |
+| Base de datos | MariaDB                                                  |
+| Frontend      | HTML5 · CSS3 · JavaScript vanilla (sin Node.js)          |
+| Auth          | Laravel Sanctum · Sesiones en archivos (BD configurable) |
+| Librerías CDN | SortableJS (Kanban) · Chart.js (Facturación)             |
+| Email         | Laravel Mail + SMTP                                      |
+| Hosting       | Plesk · Apache · HTTPS                                   |
 
 ## Estructura del proyecto
 
@@ -81,17 +81,17 @@ daloweb/
 
 ## Landing page (pública)
 
-| Sección | Descripción |
-|---------|-------------|
-| Hero | Presentación con efecto typewriter y mockups animados |
-| Servicios | Webs, apps móviles, sistemas de reservas, software a medida |
-| Cómo trabajamos | Proceso en 4 pasos: análisis, diseño, personalización, publicación |
-| Estadísticas | Proyectos entregados, valoración de clientes, años de experiencia |
-| Proyectos destacados | Casos de éxito con capturas y resultados |
-| Tecnologías | Marquee animado con el stack tecnológico |
-| Por qué DaloWeb | Diferenciadores de la agencia |
-| Precios | Planes transparentes para cada tipo de proyecto |
-| Contacto | Formulario con envío real por SMTP a hola@daloweb.es |
+| Sección              | Descripción                                                        |
+| -------------------- | ------------------------------------------------------------------ |
+| Hero                 | Presentación con efecto typewriter y mockups animados              |
+| Servicios            | Webs, apps móviles, sistemas de reservas, software a medida        |
+| Cómo trabajamos      | Proceso en 4 pasos: análisis, diseño, personalización, publicación |
+| Estadísticas         | Proyectos entregados, valoración de clientes, años de experiencia  |
+| Proyectos destacados | Casos de éxito con capturas y resultados                           |
+| Tecnologías          | Marquee animado con el stack tecnológico                           |
+| Por qué DaloWeb      | Diferenciadores de la agencia                                      |
+| Precios              | Planes transparentes para cada tipo de proyecto                    |
+| Contacto             | Formulario con envío real por SMTP a hola@daloweb.es               |
 
 - Tema: siempre dark (sin toggle light/dark)
 - Idiomas: ES, EN, PT, IT, FR (sistema i18n con `data-i18n`)
@@ -102,9 +102,11 @@ daloweb/
 Acceso en `/admin` — solo usuarios con rol `admin`.
 
 ### Dashboard
+
 Cards de resumen con totales en tiempo real: tareas, usuarios, ingresos del año, gastos del año.
 
 ### Tareas (Kanban)
+
 - Tablero con 3 columnas: Pendiente → En Progreso → Completado
 - Drag & drop con SortableJS para mover tareas entre columnas
 - CRUD completo: crear, editar, eliminar tareas
@@ -112,15 +114,17 @@ Cards de resumen con totales en tiempo real: tareas, usuarios, ingresos del año
 - Asignación de tareas a usuarios
 
 ### Usuarios
+
 - Listado con búsqueda en tiempo real
 - Creación de usuarios (solo admins crean cuentas, sin registro público)
 - Edición de datos personales y rol
 - Vista detalle con secciones condicionales según rol:
-  - Admin: tareas asignadas/creadas
-  - Usuario: datos personales, ventas asociadas, acceso a demos públicas
+    - Admin: tareas asignadas/creadas
+    - Usuario: datos personales, ventas asociadas, acceso a demos públicas
 - Eliminación con protección (no puede eliminarse a sí mismo)
 
 ### Facturación
+
 - Resumen: total ingresos, total gastos, balance
 - Gráfica mensual de barras (ingresos vs gastos) con Chart.js
 - Tablas de gastos e ingresos con CRUD completo
@@ -131,30 +135,31 @@ Cards de resumen con totales en tiempo real: tareas, usuarios, ingresos del año
 - Ingresos vinculados a clientes (FK a usuarios)
 
 ### Demos
+
 - Galería con tarjetas (miniatura, título, tipo, tecnologías, visibilidad)
 - Auto-registro: al cargar la página detecta carpetas nuevas en `storage/app/demos/` y las registra como demos privadas
 - Toggle visibilidad pública ↔ privada por demo
 - Botón sincronizar para forzar escaneo
 - Eliminar demo borra también la carpeta y archivos del servidor
 - Ruta pública `/demo/{slug}` con middleware de control de acceso:
-  - Pública → accesible por cualquiera
-  - Privada → solo admins logueados (404 para el resto)
+    - Pública → accesible por cualquiera
+    - Privada → solo admins logueados (404 para el resto)
 - Archivos servidos desde storage (no public) con detección MIME y protección path-traversal
 
 ## Base de datos
 
 8 tablas en MariaDB (naming en español):
 
-| Tabla | Descripción |
-|-------|-------------|
-| `usuarios` | Usuarios del sistema (con campos de facturación) |
-| `sessions` | Sesiones de Laravel |
-| `personal_access_tokens` | Tokens Sanctum |
-| `tareas` | Tareas del Kanban |
-| `comentarios_tareas` | Comentarios en tareas |
-| `gastos` | Gastos de la empresa |
-| `ingresos` | Ingresos (con FK a cliente) |
-| `demos` | Catálogo de demos |
+| Tabla                    | Descripción                                      |
+| ------------------------ | ------------------------------------------------ |
+| `usuarios`               | Usuarios del sistema (con campos de facturación) |
+| `sessions`               | Sesiones de Laravel                              |
+| `personal_access_tokens` | Tokens Sanctum                                   |
+| `tareas`                 | Tareas del Kanban                                |
+| `comentarios_tareas`     | Comentarios en tareas                            |
+| `gastos`                 | Gastos de la empresa                             |
+| `ingresos`               | Ingresos (con FK a cliente)                      |
+| `demos`                  | Catálogo de demos                                |
 
 Esquema completo en `database/daloweb.sql`. Admin por defecto: `admin@daloweb.es` / `admin1234`.
 
@@ -193,6 +198,7 @@ vendor/bin/phpunit --bootstrap vendor/autoload.php tests/Feature/ProductionReadi
 - Path-traversal check en servicio de archivos de demos
 - Sesiones httpOnly + SameSite=Lax
 - Rate limiting en login y contacto
+- El formulario de contacto admite Cloudflare Turnstile: configurar `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` en `.env` para exigir y verificar el CAPTCHA en servidor. No publicar la clave secreta; tras cambiarla, renovar la caché de configuración.
 
 ## Licencia
 
@@ -201,6 +207,7 @@ Todos los derechos reservados © DaloWeb 2026.
 ## Historial de cambios
 
 ### Panel Admin (Marzo 2026)
+
 - Migración a Laravel 12; runtime actual actualizado a PHP 8.5
 - Sistema de autenticación completo (login, middleware, sesiones en BD)
 - Módulo Tareas: Kanban con drag & drop, comentarios, asignación
@@ -213,12 +220,12 @@ Todos los derechos reservados © DaloWeb 2026.
 - Preparación despliegue: .env.example, deploy.sh, DEPLOY.md
 
 ### Landing (versión anterior)
+
 - Sistema de traducción embebido (PT, EN, FR, IT, ES)
 - Efecto neón en títulos
 - Banner NEW para sistema de reservas
 - Ajuste de precios: plan 200€ reducido a 3 páginas (header, contacto y footer incluidos)
 - Stack tecnológico actualizado
-
 
 ## Google Analytics y cookies
 

@@ -251,6 +251,12 @@
                             <textarea id="mensaje" name="mensaje" rows="5" maxlength="2000" placeholder="Cuéntanos qué necesitas…" data-i18n-placeholder="form_message_placeholder" required @error('mensaje') aria-invalid="true" aria-describedby="mensaje-error" @enderror>{{ old('mensaje') }}</textarea>
                             @error('mensaje') <p class="contact-form__error" id="mensaje-error" role="alert">{{ $message }}</p> @enderror
                         </div>
+                        @if(config('services.turnstile.site_key'))
+                            <div class="contact-form__group contact-form__group--full">
+                                <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-language="es"></div>
+                                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                            </div>
+                        @endif
                         <div class="contact-form__group contact-form__group--full">
                             <button type="submit" class="btn btn--primary btn--lg btn--full" data-i18n="form_submit">Enviar mensaje</button>
                         </div>

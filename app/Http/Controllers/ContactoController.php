@@ -6,6 +6,7 @@ use App\Mail\CorreoContacto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use App\Models\Lead;
@@ -21,6 +22,7 @@ class ContactoController extends Controller
                 ->with('success', 'Mensaje enviado correctamente.');
         }
 
+        $turnstileActivo = filled(config('services.turnstile.site_key')) || filled(config('services.turnstile.secret_key'));
         $packs = array_filter(config('comercial.packs'), fn($pack) => $pack['tipo'] === $request->input('tipo'));
         $validated = $request->validate([
             'nombre'  => 'required|string|max:100',
@@ -29,7 +31,13 @@ class ContactoController extends Controller
             'mensaje' => 'required|string|max:2000',
             'pack' => ['nullable', 'string', Rule::in(array_keys($packs))],
             'origen' => ['nullable', 'string', Rule::in(array_keys(config('leads.origenes')))],
+            'cf-turnstile-response' => [$turnstileActivo ? 'required' : 'nullable', 'string', 'max:2048'],
         ]);
+
+        if ($turnstileActivo && !$this->verificarTurnstile($validated['cf-turnstile-response'], $request)) {
+            return redirect()->to(route('inicio') . '#contacto')->withInput()
+                ->with('error', 'No se pudo verificar la protección anti-spam. Inténtalo de nuevo.');
+        }
 
         $lead = null;
         $origen = OrigenContacto::resolver($request);
@@ -85,6 +93,26 @@ class ContactoController extends Controller
             return redirect()->to(route('inicio') . '#contacto')->withInput()
                 ->with('error', 'Error al enviar el mensaje. Inténtalo de nuevo.')
                 ->with('contact_event', ['event' => 'lead_submit_error', 'reason' => 'delivery']);
+        }
+    }
+
+    private function verificarTurnstile(string $token, Request $request): bool
+    {
+        $secret = config('services.turnstile.secret_key');
+        if (!is_string($secret) || trim($secret) === '') {
+            return false;
+        }
+
+        try {
+            $response = Http::asForm()->timeout(5)->post(
+                'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+                ['secret' => $secret, 'response' => $token, 'remoteip' => $request->ip()],
+            );
+
+            return $response->successful() && $response->json('success') === true;
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo verificar Turnstile.', ['tipo_error' => get_class($e)]);
+            return false;
         }
     }
 }

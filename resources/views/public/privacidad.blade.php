@@ -23,6 +23,7 @@
         <p>Plazos o criterios de conservación de consultas, correos, oportunidades y copias de seguridad: {{ config('legal.conservacion') }}. Si se contrata un servicio, la conservación de la documentación contractual y fiscal deberá ajustarse a las obligaciones legales correspondientes.</p>
         <h2>5. Destinatarios y proveedores</h2>
         <p>Los proveedores que prestan alojamiento y correo pueden tratar datos para prestar esos servicios. Proveedor de alojamiento: {{ config('legal.hosting') }}. Proveedor de correo: {{ config('legal.correo_proveedor') }}. Otros encargados, destinatarios y condiciones aplicables: {{ config('legal.destinatarios') }}.</p>
+        <p>Cuando está activada la protección anti-spam del formulario, Cloudflare Turnstile comprueba que el envío no sea automatizado. Cloudflare puede tratar datos técnicos de conexión y del navegador para realizar esa comprobación. Consulta la <a href="https://www.cloudflare.com/privacypolicy/">política de privacidad de Cloudflare</a>.</p>
         <p>Transferencias internacionales, ubicación de los proveedores y garantías aplicables, si procede: {{ config('legal.transferencias') }}.</p>
         <h2>6. Derechos</h2>
         <p>Puedes solicitar acceso, rectificación, supresión, limitación, oposición y portabilidad cuando se cumplan sus requisitos, así como retirar el consentimiento cuando sea la base del tratamiento. Dirige tu solicitud al contacto de protección de datos indicado arriba. Podrá solicitarse la información proporcionada y necesaria para verificar tu identidad.</p>

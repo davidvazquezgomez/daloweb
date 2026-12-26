@@ -9,6 +9,7 @@ use Illuminate\Encryption\MissingAppKeyException;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Route;
@@ -91,6 +92,47 @@ class ProductionReadinessTest extends TestCase
         $this->post('/contacto', $this->contactData() + ['website' => 'https://spam.example'])
             ->assertRedirect(route('inicio') . '#contacto')
             ->assertSessionHas('success');
+        Mail::assertNothingSent();
+    }
+
+    public function test_contact_requires_and_verifies_turnstile_when_configured(): void
+    {
+        Mail::fake();
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp.host' => 'smtp.example.test',
+            'services.turnstile.site_key' => 'site-key',
+            'services.turnstile.secret_key' => 'secret-key',
+        ]);
+        Http::fake([
+            'https://challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response(['success' => true]),
+        ]);
+
+        $this->post('/contacto', $this->contactData())
+            ->assertSessionHasErrors('cf-turnstile-response');
+        Mail::assertNothingSent();
+
+        $this->post('/contacto', $this->contactData() + ['cf-turnstile-response' => 'valid-token'])
+            ->assertSessionHas('success');
+        Http::assertSent(fn($request) => $request->url() === 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+            && $request['secret'] === 'secret-key'
+            && $request['response'] === 'valid-token');
+        Mail::assertSent(CorreoContacto::class);
+    }
+
+    public function test_contact_rejects_unsuccessful_turnstile_verification(): void
+    {
+        Mail::fake();
+        config([
+            'services.turnstile.site_key' => 'site-key',
+            'services.turnstile.secret_key' => 'secret-key',
+        ]);
+        Http::fake([
+            'https://challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response(['success' => false]),
+        ]);
+
+        $this->post('/contacto', $this->contactData() + ['cf-turnstile-response' => 'invalid-token'])
+            ->assertSessionHas('error')->assertSessionMissing('success');
         Mail::assertNothingSent();
     }
 
